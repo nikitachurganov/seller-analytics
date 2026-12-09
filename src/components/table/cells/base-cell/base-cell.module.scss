@@ -1,0 +1,23 @@
+.base {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inline-md {
+  padding-inline: 16px;
+}
+
+.inline-sm {
+  padding-inline: 8px;
+}
+
+.vertical-md {
+  padding-block: 16px;
+}
+
+.vertical-sm {
+  padding-block: 12px;
+}

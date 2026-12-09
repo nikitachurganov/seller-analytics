@@ -1,0 +1,76 @@
+/* Короткие имена поверх токенов ДС (tokens.css): светлую и тёмную тему переключают сами токены */
+:root {
+  color-scheme: dark;
+  --bg: var(--background-primary);
+  --surface: var(--background-secondary);
+  --surface-2: var(--background-primary);
+  --surface-3: var(--background-tertiary);
+  --border: var(--stroke-border-light);
+  --border-strong: var(--stroke-border);
+  --text: var(--text-primary);
+  --text-muted: var(--text-tertiary);
+  --orange: var(--background-brand-dark);
+  --green: var(--icon-success);
+  --blue: var(--icon-info);
+  --red: var(--icon-error);
+  --warning: var(--icon-warning);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* В токенах ДС подсветка ховера — чёрная на 4%, на тёмном фоне её не видно */
+:root:not([data-theme='light']) {
+  --transparency-dark-dark-4: rgb(255 255 255 / 8%);
+  --transparency-dark-dark-6: rgb(255 255 255 / 12%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Баннеры сверху, под ними сайдбар и панель на оставшуюся высоту */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font:
+    14px/1.3 'PT Sans',
+    system-ui,
+    sans-serif;
+}
+
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Только свои элементы: у полей из ДС собственное выделение фокуса */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}

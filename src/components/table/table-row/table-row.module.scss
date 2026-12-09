@@ -1,0 +1,34 @@
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.row {
+  width: 100%;
+  transition: 0.2s background-color;
+  animation: appear 0.2s;
+
+  &:hover {
+    & > * {
+      background-color: var(--background-primary);
+    }
+  }
+
+  & > * {
+    border-bottom: 1px solid var(--stroke-border-light);
+    transition: 0.2s background-color;
+  }
+
+  &:last-child {
+    & > * {
+      border-bottom: none;
+    }
+  }
+}
+
+.active {
+  & > * {
+    background-color: var(--background-primary);
+  }
+}

@@ -1,0 +1,39 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--stroke-border-light);
+}
+
+.wrapper {
+  overflow: auto;
+  scrollbar-color: var(--controls-transparency-gray) transparent;
+}
+
+.row {
+  flex: 1;
+  display: flex;
+}
+
+.headers {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background-color: var(--background-primary);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.header {
+  display: flex;
+}
+
+.placeholder {
+  border-bottom: 1px solid var(--stroke-border);
+}
