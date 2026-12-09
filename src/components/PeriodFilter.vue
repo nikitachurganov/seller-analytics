@@ -26,6 +26,7 @@ const month = ref(11)
 // Первый клик диапазона
 const anchor = ref<Date>()
 const today = ref(new Date())
+const hoveredDay = ref<Date>()
 
 watch(open, (isOpen) => {
   if (!isOpen) return
@@ -36,11 +37,23 @@ watch(open, (isOpen) => {
   month.value = period.value.end.getMonth()
   anchor.value = undefined
 })
-watch(type, () => (anchor.value = undefined))
+watch(type, () => {
+  anchor.value = undefined
+  hoveredDay.value = undefined
+})
 
 const byDays = computed(() => ['week', 'twoWeeks', 'range'].includes(type.value))
 // Годы показываем страницами по двенадцать
 const firstYear = computed(() => year.value - (year.value % 12))
+const years = computed(() => {
+  const first = Math.min(today.value.getFullYear() - 100, year.value)
+  const last = Math.max(today.value.getFullYear() + 100, year.value)
+  return Array.from({ length: last - first + 1 }, (_, i) => first + i)
+})
+const hoveredPeriod = computed(() => {
+  if (!hoveredDay.value || (type.value !== 'week' && type.value !== 'twoWeeks')) return undefined
+  return makePeriod(type.value, hoveredDay.value)
+})
 
 const heading = computed(() => {
   if (byDays.value) return `${MONTHS[month.value]} ${year.value}`
@@ -49,6 +62,7 @@ const heading = computed(() => {
 })
 
 const step = (direction: number) => {
+  hoveredDay.value = undefined
   if (byDays.value) {
     const next = new Date(year.value, month.value + direction, 1)
     year.value = next.getFullYear()
@@ -100,7 +114,8 @@ const days = computed(() => {
       : picked && (date.getTime() === period.value.start.getTime() || date.getTime() === period.value.end.getTime())
     const isToday = date.getFullYear() === today.value.getFullYear() &&
       date.getMonth() === today.value.getMonth() && date.getDate() === today.value.getDate()
-    return { date, picked, edge, isToday, outside: date.getMonth() !== month.value, weekend: date.getDay() === 0 || date.getDay() === 6 }
+    const preview = !!hoveredPeriod.value && date >= hoveredPeriod.value.start && date <= hoveredPeriod.value.end
+    return { date, picked, edge, isToday, preview, outside: date.getMonth() !== month.value, weekend: date.getDay() === 0 || date.getDay() === 6 }
   })
 })
 
@@ -136,14 +151,26 @@ const chooseDay = (date: Date) => {
         <button type="button" aria-label="Назад" @click="step(-1)">
           <IconNavChevronLeft class="icon" />
         </button>
-        <strong>{{ heading }}</strong>
+        <div v-if="byDays" class="nav-selects">
+          <label class="nav-select">
+            <select v-model.number="month" aria-label="Месяц" @change="hoveredDay = undefined">
+              <option v-for="(name, index) in MONTHS" :key="name" :value="index">{{ name }}</option>
+            </select>
+          </label>
+          <label class="nav-select">
+            <select v-model.number="year" aria-label="Год" @change="hoveredDay = undefined">
+              <option v-for="item in years" :key="item" :value="item">{{ item }}</option>
+            </select>
+          </label>
+        </div>
+        <strong v-else>{{ heading }}</strong>
         <button type="button" aria-label="Вперёд" @click="step(1)">
           <IconNavChevronRight class="icon" />
         </button>
       </div>
 
       <template v-if="byDays">
-        <div class="calendar">
+        <div class="calendar" @mouseleave="hoveredDay = undefined" @focusout="hoveredDay = undefined">
           <span v-for="name in ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']" :key="name">
             {{ name }}
           </span>
@@ -151,23 +178,22 @@ const chooseDay = (date: Date) => {
             v-for="day in days"
             :key="day.date.getTime()"
           >
-          <span v-if="day.outside" aria-hidden="true"></span>
+          <span v-if="day.outside" :class="{ preview: day.preview }" aria-hidden="true"></span>
           <button
             v-else
             type="button"
-            :class="{ picked: day.picked, edge: day.edge, weekend: day.weekend, today: day.isToday }"
+            :class="{ picked: day.picked, edge: day.edge, weekend: day.weekend, today: day.isToday, preview: day.preview, 'single-hover': type === 'range' }"
             :aria-current="day.isToday ? 'date' : undefined"
             :aria-pressed="day.picked"
             :aria-label="`${day.date.getDate()} ${MONTHS_SHORT[day.date.getMonth()]}`"
             @click="chooseDay(day.date)"
+            @mouseenter="hoveredDay = day.date"
+            @focus="hoveredDay = day.date"
           >
             {{ day.date.getDate() }}
           </button>
           </template>
         </div>
-        <p v-if="type === 'range'" class="hint">
-          Выберите {{ anchor ? 'конец' : 'начало' }} диапазона
-        </p>
       </template>
 
       <div v-else class="tiles" :class="{ two: type === 'quarter' }">
@@ -236,6 +262,30 @@ const chooseDay = (date: Date) => {
   font-size: 16px;
 }
 
+.nav-selects {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-select select {
+  max-width: 130px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nav-select select:hover {
+  color: var(--icon-brand);
+}
+
+.nav-select option {
+  background: var(--background-secondary-surface);
+  color: var(--text-primary);
+}
+
 .nav button {
   display: grid;
   place-items: center;
@@ -289,9 +339,14 @@ const chooseDay = (date: Date) => {
   color: var(--text-primary);
 }
 
-.calendar button:hover {
+.calendar button.single-hover:hover {
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px var(--stroke-border-brand);
+}
+
+.calendar .preview {
+  background: var(--background-date-range);
+  box-shadow: inset 0 1px var(--stroke-border-brand), inset 0 -1px var(--stroke-border-brand);
 }
 
 .calendar button.today::after {
@@ -325,9 +380,4 @@ const chooseDay = (date: Date) => {
   font-weight: 700;
 }
 
-.hint {
-  color: var(--text-muted);
-  font-size: 12px;
-  text-align: center;
-}
 </style>
